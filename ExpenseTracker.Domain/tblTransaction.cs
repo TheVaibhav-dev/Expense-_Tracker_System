@@ -11,7 +11,6 @@ namespace ExpenseTracker.Domain
         public decimal Amount { get; set; }
         public DateTime Date { get; set; }
         public TransactionType Type { get; set; }
-
         public Guid CategoryId { get; set; }
         public tblCategory Category { get; set; }
 
