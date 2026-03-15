@@ -11,6 +11,7 @@ namespace ExpenseTracker.Domain
         public string Email { get; set; }
         public string PasswordHash { get; set; }
         public ICollection<tblTransaction> Transactions { get; set; }
+        public string Role { get; set; } = "User";
         public bool IsActive { get; set; }
         public long Idcreated { get; set; }
         public DateTime Datecreated { get; set; }

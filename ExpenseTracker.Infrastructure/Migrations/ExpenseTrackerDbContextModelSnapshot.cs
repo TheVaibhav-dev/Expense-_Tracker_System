@@ -51,6 +51,30 @@ namespace ExpenseTracker.Infrastructure.Migrations
                     b.ToTable("tblCategories");
                 });
 
+            modelBuilder.Entity("ExpenseTracker.Domain.tblRefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tblRefreshTokens");
+                });
+
             modelBuilder.Entity("ExpenseTracker.Domain.tblTransaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -124,6 +148,10 @@ namespace ExpenseTracker.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

@@ -31,5 +31,6 @@ namespace ExpenseTracker.Infrastructure
 
             base.OnModelCreating(modelBuilder);
         }
+        public DbSet<tblRefreshToken> tblRefreshTokens { get; set; }
     }
 }
