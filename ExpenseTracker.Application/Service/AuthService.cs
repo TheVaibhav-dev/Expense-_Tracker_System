@@ -1,0 +1,55 @@
+﻿using ExpenseTracker.Application.DTO;
+using ExpenseTracker.Application.Interface;
+using ExpenseTracker.Application.Security;
+using ExpenseTracker.Domain;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ExpenseTracker.Application.Service
+{
+    public class AuthService : IAuthService
+    {
+        private readonly IGenericRepository<tblUser> _userRepo;
+        private readonly IEmailService _emailService;
+        private readonly IJwtService _jwtService;
+        public AuthService(IGenericRepository<tblUser> userRepo, IEmailService emailService, IJwtService jwtService)
+        {
+            _userRepo = userRepo;
+            _emailService = emailService;
+            _jwtService = jwtService;
+        }
+        public async Task Register(RegisterDTO dto)
+        {
+            var user = new tblUser
+            {
+                Id = Guid.NewGuid(),
+                FullName = dto.Name,
+                Email = dto.Email,
+                PasswordHash = PasswordHasher.Hash(dto.Password),
+                Datecreated = DateTime.Now,
+                Role = "User",
+                Idcreated = 1,
+                IsActive = true
+            };
+
+            await _userRepo.AddAsync(user);
+
+            _emailService.SendEmail(user.Email, user.FullName, dto.Password);
+        }
+        public async Task<string> Login(LoginDTO dto)
+        {
+            var users = await _userRepo.GetAllAsync();
+
+            var user = users.FirstOrDefault(x => x.Email == dto.Email);
+
+            if (user == null)
+                throw new Exception("Invalid credentials");
+
+            if (!PasswordHasher.Verify(dto.Password, user.PasswordHash))
+                throw new Exception("Invalid credentials");
+
+            return _jwtService.GenerateToken(user);
+        }
+    }
+}
