@@ -1,4 +1,5 @@
-﻿using ExpenseTracker.Application.DTO;
+﻿using ExpenseTracker.Application.Common;
+using ExpenseTracker.Application.DTO;
 using ExpenseTracker.Application.Interface;
 using ExpenseTracker.Application.Security;
 using ExpenseTracker.Domain;
@@ -32,7 +33,11 @@ namespace ExpenseTracker.API.Controllers
         {
             var token = await _authService.Login(dto);
 
-            return Ok(new { token });
+            return Ok(new ApiResponse<object>(
+                true,
+                "Login successful",
+                new { token }
+            ));
         }
     }
 }
