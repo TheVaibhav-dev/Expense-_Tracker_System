@@ -1,13 +1,19 @@
-using ExpenseTracker.Application.Model;
 using ExpenseTracker.Application.Interface;
+using ExpenseTracker.Application.Mappings;
+using ExpenseTracker.Application.Model;
 using ExpenseTracker.Application.Service;
+using ExpenseTracker.Application.Validators;
 using ExpenseTracker.Infrastructure;
 using ExpenseTracker.Infrastructure.Repository;
 using ExpenseTracker.Infrastructure.Service;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -76,20 +82,33 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddAutoMapper(typeof(MappingProfile));
+builder.Services.AddControllers();
+
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddFluentValidationClientsideAdapters();
+
+builder.Services.AddValidatorsFromAssemblyContaining<TransactionValidator>();
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+});
+builder.Host.UseSerilog();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.UseSerilogRequestLogging();
     //app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.UseMiddleware<ExceptionMiddleware>();
 app.MapControllers();
 
 app.Run();
