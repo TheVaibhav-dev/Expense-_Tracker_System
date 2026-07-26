@@ -14,7 +14,7 @@ namespace ExpenseTracker.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    //[Authorize]
     public class TransactionsController : ControllerBase
     {
         private readonly ITransactionService _transactionService;
@@ -34,8 +34,8 @@ namespace ExpenseTracker.API.Controllers
         }
 
         [HttpGet("user")]
-        [ApiVersion("1.0")]
-        [Route("api/v{version:apiVersion}/[controller]")]
+        //[ApiVersion("1.0")]
+        //[Route("api/v{version:apiVersion}/[controller]")]
         public async Task<IActionResult> GetUserTransactions()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

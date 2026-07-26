@@ -44,10 +44,10 @@ namespace ExpenseTracker.Application.Service
             var user = users.FirstOrDefault(x => x.Email == dto.Email);
 
             if (user == null)
-                throw new Exception("Invalid credentials");
+                return "Invalid credentials";
 
             if (!PasswordHasher.Verify(dto.Password, user.PasswordHash))
-                throw new Exception("Invalid credentials");
+                return "Invalid credentials";
 
             return _jwtService.GenerateToken(user);
         }
