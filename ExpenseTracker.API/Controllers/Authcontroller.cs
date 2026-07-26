@@ -33,18 +33,22 @@ namespace ExpenseTracker.API.Controllers
         public async Task<IActionResult> Login(LoginDTO dto)
         {
             var token = await _authService.Login(dto);
-            //if(token == "Invalid credentials")
-            //{
-            //    return Unauthorized();
-            //}
-            if (dto.Email == "admin@gmail.com" && dto.Password == "123")
+            if (token == null)
             {
-                return Ok(new { token = "test-token" });
+                return Unauthorized(new ApiResponse<object>(
+                    false,
+                    "Invalid credentials",
+                    null
+                ));
             }
-            return Ok(new ApiResponse<object>(
+            //if (dto.Email == "admin@gmail.com" && dto.Password == "123")
+            //{
+            //    return Ok(new { token = "test-token" });
+            //}
+            return Ok(new ApiResponse<LoginResponseDto>(
                 true,
                 "Login successful",
-                new { token }
+                token
             ));
         }
     }

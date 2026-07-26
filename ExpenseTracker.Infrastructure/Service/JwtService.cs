@@ -25,7 +25,11 @@ namespace ExpenseTracker.Infrastructure.Service
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role)
             };
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:SecretKey"]));
+            var secret = _configuration["JwtSettings:Key"];
+            if (string.IsNullOrWhiteSpace(secret))
+                throw new InvalidOperationException("JWT secret (JwtSettings:SecretKey) is missing.");
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var token = new JwtSecurityToken(
