@@ -1,4 +1,5 @@
-﻿using ExpenseTracker.Application.Common;
+﻿using Azure.Core;
+using ExpenseTracker.Application.Common;
 using ExpenseTracker.Application.DTO;
 using ExpenseTracker.Application.Interface;
 using ExpenseTracker.Application.Security;
@@ -12,7 +13,7 @@ namespace ExpenseTracker.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    //[Authorize]
     public class Authcontroller : ControllerBase
     {
         private readonly IAuthService _authService;
@@ -32,11 +33,22 @@ namespace ExpenseTracker.API.Controllers
         public async Task<IActionResult> Login(LoginDTO dto)
         {
             var token = await _authService.Login(dto);
-
-            return Ok(new ApiResponse<object>(
+            if (token == null)
+            {
+                return Unauthorized(new ApiResponse<object>(
+                    false,
+                    "Invalid credentials",
+                    null
+                ));
+            }
+            //if (dto.Email == "admin@gmail.com" && dto.Password == "123")
+            //{
+            //    return Ok(new { token = "test-token" });
+            //}
+            return Ok(new ApiResponse<LoginResponseDto>(
                 true,
                 "Login successful",
-                new { token }
+                token
             ));
         }
     }

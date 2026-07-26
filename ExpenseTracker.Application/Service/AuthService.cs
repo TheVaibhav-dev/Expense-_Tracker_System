@@ -37,19 +37,27 @@ namespace ExpenseTracker.Application.Service
 
             _emailService.SendEmail(user.Email, user.FullName, dto.Password);
         }
-        public async Task<string> Login(LoginDTO dto)
+        public async Task<LoginResponseDto> Login(LoginDTO dto)
         {
             var users = await _userRepo.GetAllAsync();
 
             var user = users.FirstOrDefault(x => x.Email == dto.Email);
 
             if (user == null)
-                throw new Exception("Invalid credentials");
+                return null;
 
             if (!PasswordHasher.Verify(dto.Password, user.PasswordHash))
-                throw new Exception("Invalid credentials");
+                return null;
 
-            return _jwtService.GenerateToken(user);
+            var jwtToken = _jwtService.GenerateToken(user);
+            var loginResponse = new LoginResponseDto
+            {
+                UserId = user.Id,
+                Email = user.Email,
+                Role = user.Role,
+                Token = jwtToken
+            };
+            return loginResponse;
         }
     }
 }

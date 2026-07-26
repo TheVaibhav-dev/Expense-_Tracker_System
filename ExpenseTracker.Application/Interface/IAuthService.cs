@@ -8,6 +8,6 @@ namespace ExpenseTracker.Application.Interface
     public interface IAuthService
     {
         Task Register(RegisterDTO dto);
-        Task<string> Login(LoginDTO dto);   
+        Task<LoginResponseDto> Login(LoginDTO dto);   
     }
 }
