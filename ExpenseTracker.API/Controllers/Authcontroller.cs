@@ -6,6 +6,7 @@ using ExpenseTracker.Application.Security;
 using ExpenseTracker.Domain;
 using ExpenseTracker.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,9 +25,15 @@ namespace ExpenseTracker.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDTO dto)
         {
-            await _authService.Register(dto);
-
-            return Ok("User registered successfully");
+            try
+            {
+                await _authService.Register(dto);
+                return Ok("User registered successfully");
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPost("login")]
@@ -41,10 +48,6 @@ namespace ExpenseTracker.API.Controllers
                     null
                 ));
             }
-            //if (dto.Email == "admin@gmail.com" && dto.Password == "123")
-            //{
-            //    return Ok(new { token = "test-token" });
-            //}
             return Ok(new ApiResponse<LoginResponseDto>(
                 true,
                 "Login successful",

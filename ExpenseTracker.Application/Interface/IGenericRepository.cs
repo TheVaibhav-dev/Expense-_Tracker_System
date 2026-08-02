@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ExpenseTracker.Domain;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,5 +12,6 @@ namespace ExpenseTracker.Application.Interface
         Task AddAsync(T entity);
         void Update(T entity);
         void Delete(T entity);
+        Task<tblUser?> GetByEmailAsync(string Email);
     }
 }

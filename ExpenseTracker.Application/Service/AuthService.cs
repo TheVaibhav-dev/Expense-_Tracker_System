@@ -21,6 +21,12 @@ namespace ExpenseTracker.Application.Service
         }
         public async Task Register(RegisterDTO dto)
         {
+            var existingUser = await _userRepo.GetByEmailAsync(dto.Email);
+
+            if (existingUser != null)
+            {
+                throw new Exception("Email already exists.");
+            }
             var user = new tblUser
             {
                 Id = Guid.NewGuid(),
@@ -39,10 +45,7 @@ namespace ExpenseTracker.Application.Service
         }
         public async Task<LoginResponseDto> Login(LoginDTO dto)
         {
-            var users = await _userRepo.GetAllAsync();
-
-            var user = users.FirstOrDefault(x => x.Email == dto.Email);
-
+            var user = await _userRepo.GetByEmailAsync(dto.Email);
             if (user == null)
                 return null;
 
