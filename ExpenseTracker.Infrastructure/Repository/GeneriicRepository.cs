@@ -1,4 +1,5 @@
 ﻿using ExpenseTracker.Application.Interface;
+using ExpenseTracker.Domain;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -28,5 +29,9 @@ namespace ExpenseTracker.Infrastructure.Repository
 
         public void Delete(T entity)
             => _context.Set<T>().Remove(entity);
+        public async Task<tblUser?> GetByEmailAsync(string Email)
+        {
+            return await _context.tblUsers.FirstOrDefaultAsync(u => u.Email == Email);
+        }
     }
 }
